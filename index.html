@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de pruebas - Sistema biblioteca</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 1rem;
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        nav {
+            background-color: var(--dark);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        section {
+            padding: 3rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        h3 {
+            color: var(--secondary);
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .metric-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        
+        .metric-success {
+            color: var(--success);
+        }
+        
+        .metric-warning {
+            color: var(--warning);
+        }
+        
+        .metric-danger {
+            color: var(--accent);
+        }
+        
+        .test-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .test-card {
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .test-card.approved {
+            border-left-color: var(--success);
+        }
+        
+        .test-card.rejected {
+            border-left-color: var(--accent);
+        }
+        
+        .test-card.pending {
+            border-left-color: var(--warning);
+        }
+        
+        .test-id {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .test-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .status-approved {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .status-rejected {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .status-pending {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .severity {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        
+        .severity-high {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .severity-medium {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .severity-low {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .defects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .defect-card {
+            border-left: 4px solid var(--accent);
+        }
+        
+        .defect-id {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success);
+        }
+        
+        .progress-fill.warning {
+            background-color: var(--warning);
+        }
+        
+        .progress-fill.danger {
+            background-color: var(--accent);
+        }
+        
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .action-card {
+            border-left: 4px solid var(--warning);
+        }
+        
+        .action-priority {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .priority-high {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .priority-medium {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .signatures {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        
+        .signature-box {
+            text-align: center;
+            margin: 1rem;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            min-width: 200px;
+        }
+        
+        .signature-line {
+            border-top: 1px solid #333;
+            margin-top: 2rem;
+            padding-top: 0.5rem;
+        }
+        
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        
+        @media screen and (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+            }
+            
+            .nav-link {
+                text-align: center;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">📊</div>
+            <h1>Reporte de ejecución de pruebas</h1>
+            <p class="subtitle">Sistema de gestión de biblioteca - Análisis de resultados y métricas de calidad</p>
+            <div class="status-badge">Estado: EN SEGUIMIENTO</div>
+        </div>
+    </header>
+    
+    <nav>
+        <div class="container nav-container">
+            <a href="#resumen" class="nav-link">Resumen ejecutivo</a>
+            <a href="#metricas" class="nav-link">Métricas</a>
+            <a href="#pruebas" class="nav-link">Resultados pruebas</a>
+            <a href="#defectos" class="nav-link">Defectos</a>
+            <a href="#acciones" class="nav-link">Plan de acción</a>
+            <a href="#firmas" class="nav-link">Aprobaciones</a>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <section id="resumen">
+            <h2>Resumen Ejecutivo</h2>
+            <div class="card">
+                <p><strong>Fecha del reporte:</strong> 23 de octubre de 2025</p>
+                <p><strong>Período cubierto:</strong> 20-Oct-2025 al 23-Oct-2025</p>
+                <p><strong>Estado general:</strong> <span class="status-pending">EN SEGUIMIENTO</span></p>
+                
+                <h3>Hallazgos principales</h3>
+                <ul>
+                    <li>55.6% de casos de prueba aprobados</li>
+                    <li>2 defectos críticos identificados que requieren atención inmediata</li>
+                    <li>Vulnerabilidad de seguridad detectada en mensajes de error</li>
+                    <li>Problemas de rendimiento bajo carga identificados</li>
+                </ul>
+                
+                <h3>Recomendaciones inmediatas</h3>
+                <ol>
+                    <li>Resolver vulnerabilidad de seguridad (DEF-SEC-001)</li>
+                    <li>Corregir error en registro de usuarios (DEF-USR-001)</li>
+                    <li>Optimizar consultas de base de datos para mejorar rendimiento</li>
+                </ol>
+            </div>
+        </section>
+        
+        <section id="metricas">
+            <h2>Métricas de Calidad</h2>
+            
+            <div class="metrics-grid">
+                <div class="card metric-card">
+                    <h3>Ejecución total</h3>
+                    <div class="metric-value">9</div>
+                    <p>Casos de prueba ejecutados</p>
+                </div>
+                
+                <div class="card metric-card">
+                    <h3>Tasa de éxito</h3>
+                    <div class="metric-value metric-warning">55.6%</div>
+                    <p>Casos aprobados</p>
+                </div>
+                
+                <div class="card metric-card">
+                    <h3>Defectos críticos</h3>
+                    <div class="metric-value metric-danger">2</div>
+                    <p>Requieren atención inmediata</p>
+                </div>
+                
+                <div class="card metric-card">
+                    <h3>Rendimiento</h3>
+                    <div class="metric-value metric-warning">92%</div>
+                    <p>Peticiones bajo 3 segundos</p>
+                </div>
+            </div>
+            
+            <h3>Distribución de resultados</h3>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            <th>Total</th>
+                            <th>Aprobados</th>
+                            <th>En seguimiento</th>
+                            <th>Rechazados</th>
+                            <th>Tasa de éxito</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Funcionales</td>
+                            <td>6</td>
+                            <td>4</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>66.7%</td>
+                        </tr>
+                        <tr>
+                            <td>Seguridad</td>
+                            <td>2</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>1</td>
+                            <td>50.0%</td>
+                        </tr>
+                        <tr>
+                            <td>Rendimiento</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>0.0%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total</strong></td>
+                            <td><strong>9</strong></td>
+                            <td><strong>5</strong></td>
+                            <td><strong>2</strong></td>
+                            <td><strong>2</strong></td>
+                            <td><strong>55.6%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section id="pruebas">
+            <h2>Resultados detallados de pruebas</h2>
+            
+            <div class="test-results">
+                <div class="card test-card approved">
+                    <div class="test-id">CP-LIB-001</div>
+                    <div class="test-status status-approved">APROBADO</div>
+                    <p><strong>Creación de libro exitosa</strong></p>
+                    <p>Flujo completo funcionando correctamente</p>
+                </div>
+                
+                <div class="card test-card approved">
+                    <div class="test-id">CP-LIB-002</div>
+                    <div class="test-status status-approved">APROBADO</div>
+                    <p><strong>Validación campos obligatorios</strong></p>
+                    <p>Sistema valida adecuadamente campos requeridos</p>
+                </div>
+                
+                <div class="card test-card rejected">
+                    <div class="test-id">CP-USR-003</div>
+                    <div class="test-status status-rejected">RECHAZADO</div>
+                    <span class="severity severity-high">ALTA</span>
+                    <p><strong>Registro nuevo usuario</strong></p>
+                    <p>Error 500 en servicio UserService.createUser()</p>
+                </div>
+                
+                <div class="card test-card pending">
+                    <div class="test-id">CP-PRN-004</div>
+                    <div class="test-status status-pending">EN SEGUIMIENTO</div>
+                    <span class="severity severity-medium">MEDIA</span>
+                    <p><strong>Préstamo libro disponible</strong></p>
+                    <p>Cálculo incorrecto fecha devolución</p>
+                </div>
+                
+                <div class="card test-card approved">
+                    <div class="test-id">CP-SCH-005</div>
+                    <div class="test-status status-approved">APROBADO</div>
+                    <p><strong>Búsqueda libros por título</strong></p>
+                    <p>Búsqueda precisa, tiempo: 1.2 segundos</p>
+                </div>
+                
+                <div class="card test-card approved">
+                    <div class="test-id">CP-AUT-006</div>
+                    <div class="test-status status-approved">APROBADO</div>
+                    <p><strong>Autenticación credenciales válidas</strong></p>
+                    <p>Sesión creada correctamente</p>
+                </div>
+                
+                <div class="card test-card rejected">
+                    <div class="test-id">CP-AUT-007</div>
+                    <div class="test-status status-rejected">RECHAZADO</div>
+                    <span class="severity severity-high">ALTA</span>
+                    <p><strong>Autenticación credenciales inválidas</strong></p>
+                    <p>Mensaje revela información sensible</p>
+                </div>
+                
+                <div class="card test-card pending">
+                    <div class="test-id">CP-PER-008</div>
+                    <div class="test-status status-pending">EN SEGUIMIENTO</div>
+                    <span class="severity severity-medium">MEDIA</span>
+                    <p><strong>Carga múltiples usuarios</strong></p>
+                    <p>8% peticiones lentas, 2% timeouts</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="defectos">
+            <h2>Inventario de Defectos</h2>
+            
+            <div class="defects-grid">
+                <div class="card defect-card">
+                    <div class="defect-id">DEF-USR-001</div>
+                    <span class="severity severity-high">ALTA</span>
+                    <p><strong>Error 500 en registro de usuario</strong></p>
+                    <p><strong>Estado:</strong> ABIERTO</p>
+                    <p><strong>Asignado a:</strong> Dev Team</p>
+                    <p><strong>Fecha:</strong> 2025-10-21</p>
+                </div>
+                
+                <div class="card defect-card">
+                    <div class="defect-id">DEF-PRN-001</div>
+                    <span class="severity severity-medium">MEDIA</span>
+                    <p><strong>Cálculo incorrecto fecha devolución</strong></p>
+                    <p><strong>Estado:</strong> EN PROGRESO</p>
+                    <p><strong>Asignado a:</strong> Backend Dev</p>
+                    <p><strong>Fecha:</strong> 2025-10-22</p>
+                </div>
+                
+                <div class="card defect-card">
+                    <div class="defect-id">DEF-SEC-001</div>
+                    <span class="severity severity-high">ALTA</span>
+                    <p><strong>Mensaje error revela información</strong></p>
+                    <p><strong>Estado:</strong> ABIERTO</p>
+                    <p><strong>Asignado a:</strong> Security Team</p>
+                    <p><strong>Fecha:</strong> 2025-10-23</p>
+                </div>
+                
+                <div class="card defect-card">
+                    <div class="defect-id">DEF-PER-001</div>
+                    <span class="severity severity-medium">MEDIA</span>
+                    <p><strong>Tiempos respuesta lentos en carga</strong></p>
+                    <p><strong>Estado:</strong> PENDIENTE</p>
+                    <p><strong>Asignado a:</strong> DevOps</p>
+                    <p><strong>Fecha:</strong> 2025-10-23</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="acciones">
+            <h2>Plan de acción y recomendaciones</h2>
+            
+            <h3>Acciones Inmediatas (Sprint Actual)</h3>
+            <div class="action-grid">
+                <div class="card action-card">
+                    <div class="action-priority priority-high">ALTA PRIORIDAD</div>
+                    <p><strong>Resolver DEF-SEC-001</strong></p>
+                    <p>Vulnerabilidad crítica de seguridad</p>
+                    <p><strong>Responsable:</strong> Security Team</p>
+                    <p><strong>Fecha límite:</strong> 23-Oct-2025</p>
+                </div>
+                
+                <div class="card action-card">
+                    <div class="action-priority priority-high">ALTA PRIORIDAD</div>
+                    <p><strong>Corregir DEF-USR-001</strong></p>
+                    <p>Error en registro de usuarios</p>
+                    <p><strong>Responsable:</strong> Dev Team</p>
+                    <p><strong>Fecha límite:</strong> 23-Oct-2025</p>
+                </div>
+            </div>
+            
+            <h3>Acciones Corto Plazo (Próximo Sprint)</h3>
+            <div class="action-grid">
+                <div class="card action-card">
+                    <div class="action-priority priority-medium">MEDIA PRIORIDAD</div>
+                    <p><strong>Optimizar DEF-PER-001</strong></p>
+                    <p>Problemas de rendimiento</p>
+                    <p><strong>Responsable:</strong> DevOps + Backend</p>
+                    <p><strong>Fecha límite:</strong> 02-Nov-2025</p>
+                </div>
+                
+                <div class="card action-card">
+                    <div class="action-priority priority-medium">MEDIA PRIORIDAD</div>
+                    <p><strong>Validar DEF-PRN-001</strong></p>
+                    <p>Corrección cálculos de fechas</p>
+                    <p><strong>Responsable:</strong> Backend Dev</p>
+                    <p><strong>Fecha límite:</strong> 29-Oct-2025</p>
+                </div>
+            </div>
+            
+            <h3>Próximos Pasos</h3>
+            <div class="card">
+                <ol>
+                    <li>Ejecutar suite de regresión después de correcciones (27-Oct-2025)</li>
+                    <li>Validar fixes con equipo de desarrollo (28-Oct-2025)</li>
+                    <li>Preparar entorno para pruebas de aceptación (29-Oct-2025)</li>
+                    <li>Programar demo con stakeholders (01-Nov-2025)</li>
+                </ol>
+            </div>
+        </section>
+        
+        <section id="firmas">
+            <h2>Aprobaciones</h2>
+            
+            <div class="signatures">
+                <div class="signature-box">
+                    <p><strong>QA Lead</strong></p>
+                    <p>Mayerly Panteves</p>
+                    <div class="signature-line">Firma</div>
+                    <p>23-Oct-2025</p>
+                </div>
+                
+                <div class="signature-box">
+                    <p><strong>QA Engineer</strong></p>
+                    <p>Ana López</p>
+                    <div class="signature-line">Firma</div>
+                    <p>23-Oct-2025</p>
+                </div>
+                
+                <div class="signature-box">
+                    <p><strong>Development Lead</strong></p>
+                    <p>Luis Ramírez</p>
+                    <div class="signature-line">Firma</div>
+                    <p>23-Oct-2025</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <h3>Reporte de ejecución de pruebas - Sistema biblioteca</h3>
+            <p>Documento generado automáticamente desde el sistema de gestión de pruebas</p>
+            <p><strong>Próximo Reporte:</strong> 23-Octubre-2025 | <strong>Estado del Proyecto:</strong> EN RIESGO - REQUIERE ACCIÓN INMEDIATA</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Add active class to current section in navigation
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let currentSection = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
